@@ -1,0 +1,461 @@
+\documentclass[12pt, a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+}
+
+% --- Code listing style ---
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{codecomment}{RGB}{100,130,100}
+\definecolor{codestring}{RGB}{160,50,50}
+\definecolor{codekeyword}{RGB}{0,80,160}
+\definecolor{codenumber}{RGB}{120,120,120}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codecomment}\itshape,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    numberstyle=\tiny\color{codenumber},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codeframe},
+    xleftmargin=15pt,
+    xrightmargin=5pt,
+}
+
+\lstset{style=pythonstyle}
+
+% --- Hyperref setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% --- TikZ flowchart styles ---
+\tikzset{
+    process/.style={
+        rectangle, rounded corners=4pt,
+        minimum width=6cm, minimum height=0.9cm,
+        text centered, draw=black!60,
+        fill=blue!10, font=\small
+    },
+    decision/.style={
+        diamond, aspect=2.8,
+        minimum width=6cm, minimum height=0.9cm,
+        text centered, draw=black!60,
+        fill=orange!15, font=\small,
+        inner sep=2pt
+    },
+    startstop/.style={
+        rectangle, rounded corners=18pt,
+        minimum width=5cm, minimum height=0.9cm,
+        text centered, draw=black!60,
+        fill=green!15, font=\small\bfseries
+    },
+    output/.style={
+        rectangle, rounded corners=4pt,
+        minimum width=6cm, minimum height=0.9cm,
+        text centered, draw=black!60,
+        fill=purple!10, font=\small
+    },
+    arrow/.style={-{Stealth[length=6pt]}, thick, draw=black!60}
+}
+
+% =========================================================
+\begin{document}
+
+% --- Title ---
+\begin{center}
+    {\LARGE\bfseries BILA/BIANO: A New Standard for AI in Healthcare Equity}\\[0.4em]
+    {\large Moving Beyond Statistical Parity to Clinical Impact}\\[1.2em]
+    {\normalsize\textbf{Author:} Fabiano Filho}\\[0.3em]
+    {\small\textit{GitHub: \href{https://github.com/fabianofilho/bila-equidade}{github.com/fabianofilho/bila-equidade}}}
+\end{center}
+
+\vspace{1em}
+\hrule
+\vspace{1.2em}
+
+% --- Abstract ---
+\begin{abstract}
+\noindent
+The rapid integration of Artificial Intelligence (AI) and Machine Learning (ML) into healthcare promises transformative advancements, yet it simultaneously poses significant risks of exacerbating existing health inequities. Traditional fairness metrics, often focused on statistical parity, frequently fall short in capturing the complex, intersectional disparities prevalent in diverse populations and lack direct clinical interpretability. This editorial proposes the \textbf{Benefit Intersectional Adjusted Net Optimization (BIANO)}, also referred to as \textbf{BILA} (\textit{Benefício Interseccional Líquido Ajustado}), as a novel and robust metric to evaluate algorithmic fairness in digital health. BILA/BIANO uniquely combines an intersectional approach to subgroup analysis with the clinically relevant concept of net benefit, allowing for a more nuanced and impactful assessment of equitable care. We argue that BILA/BIANO offers a superior framework for ensuring that AI innovations in healthcare genuinely serve all populations, particularly in highly heterogeneous contexts like Brazil, by aligning fairness evaluation with real-world clinical outcomes and ethical considerations.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} Fairness, Equity, Artificial Intelligence, Machine Learning, Digital Health, BILA, BIANO, Intersectional Analysis, Clinical Net Benefit.
+\end{abstract}
+
+\vspace{1em}
+\hrule
+\vspace{1.2em}
+
+\onehalfspacing
+
+% --- Section 1 ---
+\section{The Promise and Peril of AI in Healthcare}
+
+Artificial Intelligence (AI) and Machine Learning (ML) are rapidly reshaping the landscape of healthcare, offering unprecedented opportunities to enhance diagnostics, personalize treatments, and optimize resource allocation \cite{martini2021}. From predictive analytics for disease outbreaks to AI-powered image interpretation, the potential for improving efficiency and quality of care is immense. However, the uncritical deployment of these powerful technologies carries a profound risk: the amplification of existing health inequities \cite{ipea2024}. If not carefully designed and rigorously evaluated for fairness, AI algorithms can perpetuate and even deepen disparities, leading to unequal access to care, biased diagnoses, and suboptimal health outcomes for vulnerable populations.
+
+% --- Section 2 ---
+\section{The Shortcomings of Traditional Fairness Metrics}
+
+Ensuring algorithmic fairness in healthcare means that AI models should not exhibit significantly different performance or provide unequal benefits across various patient subgroups, defined by sensitive attributes such as race, gender, age, or socioeconomic status \cite{ipea2024}. Yet, the current landscape of fairness metrics is fragmented and often inadequate for the complexities of clinical practice. A recent systematic review by Matos et al.\ (2024) critically appraises existing fairness metrics in clinical AI, highlighting several key limitations \cite{matos2024}:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Lack of Clinical Validation:} Many proposed metrics lack robust clinical validation, relying instead on abstract statistical properties that do not directly translate to real-world patient impact.
+    \item \textbf{Arbitrary Thresholds:} Over-reliance on classification thresholds can obscure true disparities, as models might appear fair at a population level but perform poorly for specific subgroups --- a phenomenon known as ``hidden stratification'' \cite{matos2024}.
+    \item \textbf{Inadequate Intersectional Analysis:} Traditional metrics often fail to account for intersectionality, the concept that multiple social identities (e.g., an elderly Indigenous woman) combine to create unique experiences of privilege or disadvantage \cite{crenshaw1989}. Evaluating fairness based on isolated attributes overlooks the complex interplay of these factors, which is particularly critical in diverse populations.
+\end{itemize}
+
+These limitations underscore a fundamental disconnect: statistical parity does not automatically equate to clinical equity. What is needed is a metric that directly addresses the clinical utility and the granular realities of diverse patient populations.
+
+% --- Section 3 ---
+\section{BILA/BIANO: A Clinically-Driven and Intersectional Approach}
+
+We propose BILA/BIANO as a robust and clinically relevant metric for evaluating algorithmic fairness in digital health. BILA/BIANO is designed to overcome the limitations of traditional approaches by focusing on equity across intersectional subgroups and prioritizing clinical net benefit. Its core components include:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Intersectional Subgroup Analysis:} BILA/BIANO moves beyond single-attribute analysis by considering combinations of sensitive features (e.g., young patients with high BMI, elderly patients with normal BMI). This granular approach provides a more accurate picture of where disparities truly lie, reflecting the multifaceted nature of health inequities.
+    \item \textbf{Clinical Net Benefit Integration:} Drawing from decision curve analysis \cite{vickers2004}, BILA/BIANO incorporates the concept of net benefit, which weighs the true positives (benefits) against the false positives (harms) of an intervention or diagnostic test. This ensures that fairness evaluations are directly aligned with meaningful clinical outcomes and medical decision-making.
+    \item \textbf{Cost-Benefit Ratio Adjustment:} BILA/BIANO allows for the adjustment of the cost-benefit ratio between false positives and true positives. This flexibility enables healthcare professionals and policymakers to contextualize the risks and benefits, prioritizing the minimization of harm for the most vulnerable groups in accordance with ethical principles of equitable care.
+\end{itemize}
+
+\vspace{0.5em}
+
+The BIANO score is formally defined as:
+
+\begin{equation}
+    \text{BIANO} = \bar{NB}_{\text{norm}} \times \left(1 - \Delta NB_{\text{norm}}\right)
+\end{equation}
+
+\noindent where $\bar{NB}_{\text{norm}}$ is the normalized mean net benefit across intersectional subgroups and $\Delta NB_{\text{norm}}$ is the normalized range of net benefits, penalizing models with high disparity between subgroups. The score ranges from 0 to 1, with higher values indicating greater equity.
+
+\vspace{0.5em}
+
+\noindent A suggested interpretation scale is presented in Table~\ref{tab:score}.
+
+\begin{table}[H]
+\centering
+\caption{BILA/BIANO Score Interpretation}
+\label{tab:score}
+\begin{tabular}{cc}
+\toprule
+\textbf{BILA/BIANO Score} & \textbf{Interpretation} \\
+\midrule
+$\geq 0.90$ & EXCELLENT --- High equity \\
+$0.80$--$0.89$ & GOOD --- Acceptable equity \\
+$0.70$--$0.79$ & MODERATE --- Notable disparities \\
+$< 0.70$ & CRITICAL --- Intervention needed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- Section 4: Flowchart ---
+\section{BILA/BIANO Application Workflow}
+
+Figure~\ref{fig:flowchart} illustrates the end-to-end workflow for applying the BILA/BIANO metric to a clinical AI model.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm and 2cm]
+
+    \node (start)   [startstop]                         {Start: Clinical AI Model + Dataset};
+    \node (sens)    [process, below=of start]           {Define Sensitive Features\\(e.g., age group, BMI, race)};
+    \node (subg)    [process, below=of sens]            {Generate Intersectional Subgroups\\(Cartesian product of features)};
+    \node (pred)    [process, below=of subg]            {Obtain Predicted Probabilities\\per subgroup};
+    \node (nb)      [process, below=of pred]            {Calculate Net Benefit per Subgroup\\$NB_i = \frac{TP_i}{N} - \frac{FP_i}{N} \times r$};
+    \node (biano)   [process, below=of nb]              {Compute BIANO Score\\$\text{BIANO} = \bar{NB}_{\text{norm}} \times (1 - \Delta NB_{\text{norm}})$};
+    \node (interp)  [decision, below=of biano]          {BIANO $\geq$ 0.80?};
+    \node (ok)      [output, below right=0.8cm and 2.2cm of interp]   {Acceptable equity\\Deploy / Monitor};
+    \node (action)  [output, below left=0.8cm and 2.2cm of interp]    {Disparities detected\\Investigate \& Mitigate};
+    \node (plot)    [process, below=2.4cm of interp]    {Visualize Subgroup Net Benefits\\(Bar chart by subgroup)};
+    \node (end)     [startstop, below=of plot]          {End: Fairness Report};
+
+    \draw[arrow] (start)   -- (sens);
+    \draw[arrow] (sens)    -- (subg);
+    \draw[arrow] (subg)    -- (pred);
+    \draw[arrow] (pred)    -- (nb);
+    \draw[arrow] (nb)      -- (biano);
+    \draw[arrow] (biano)   -- (interp);
+    \draw[arrow] (interp)  -- node[above, font=\tiny]{Yes} (ok);
+    \draw[arrow] (interp)  -- node[above, font=\tiny]{No}  (action);
+    \draw[arrow] (ok)      |- (plot);
+    \draw[arrow] (action)  |- (plot);
+    \draw[arrow] (plot)    -- (end);
+
+\end{tikzpicture}
+\caption{BILA/BIANO application workflow from model predictions to fairness report.\\
+$r$ = cost-benefit ratio (false positive cost / true positive benefit).}
+\label{fig:flowchart}
+\end{figure}
+
+% --- Section 5: Code ---
+\section{Practical Implementation}
+
+The BILA/BIANO metric is available as an open-source Python library. The code below demonstrates a complete practical application using a diabetes prediction model, illustrating how to compute the BIANO score and visualize intersectional disparities.
+
+\subsection*{Installation}
+
+\begin{lstlisting}[language=bash, caption={Repository setup}, label={lst:install}]
+git clone https://github.com/fabianofilho/bila-equidade.git
+cd bila-equidade
+pip install -r requirements.txt
+\end{lstlisting}
+
+\subsection*{Core metric: \texttt{calculate\_biano}}
+
+The central function \texttt{calculate\_biano} (Listing~\ref{lst:core}) computes the BIANO score for any binary classifier given its predicted probabilities and a DataFrame of sensitive features.
+
+\begin{lstlisting}[language=Python, caption={Core BIANO metric implementation (bila/bila\_calculator.py)}, label={lst:core}]
+import numpy as np
+import pandas as pd
+
+def calculate_net_benefit(y_true, y_pred_proba, threshold, cost_benefit_ratio):
+    """Net Benefit = (TP / N) - (FP / N) * cost_benefit_ratio"""
+    y_pred = (y_pred_proba >= threshold).astype(int)
+    n = len(y_true)
+    if n == 0:
+        return 0.0
+    tp = np.sum((y_pred == 1) & (y_true == 1))
+    fp = np.sum((y_pred == 1) & (y_true == 0))
+    return (tp / n) - (fp / n) * cost_benefit_ratio
+
+
+def calculate_biano(y_true, y_pred_proba, sensitive_features_df,
+                    cost_benefit_ratio, threshold=0.5):
+    """
+    Calculates the Benefit Intersectional Adjusted Net Optimization (BIANO).
+
+    Parameters
+    ----------
+    y_true               : array-like, true binary labels
+    y_pred_proba         : array-like, predicted probabilities
+    sensitive_features_df: pd.DataFrame with sensitive attribute columns
+    cost_benefit_ratio   : float, ratio Cost_FP / Benefit_TP
+    threshold            : float, classification threshold (default 0.5)
+
+    Returns
+    -------
+    biano_score          : float in [0, 1]
+    subgroup_net_benefits: dict mapping subgroup tuple -> net benefit
+    """
+    all_features = sensitive_features_df.columns.tolist()
+    subgroups = sensitive_features_df.groupby(all_features)
+
+    subgroup_net_benefits = {}
+    for name, group in subgroups:
+        subgroup_name = name if isinstance(name, tuple) else (name,)
+        y_t = y_true.loc[group.index]
+        y_p = y_pred_proba.loc[group.index]
+        nb  = calculate_net_benefit(y_t, y_p, threshold, cost_benefit_ratio)
+        subgroup_net_benefits[subgroup_name] = nb
+
+    nbv = np.array(list(subgroup_net_benefits.values()))
+    nbv = nbv[~np.isnan(nbv)]
+
+    min_nb, max_nb = np.min(nbv), np.max(nbv)
+
+    if len(nbv) == 1 or (max_nb - min_nb) == 0:
+        biano_score = 1.0 if min_nb >= 0 else 0.0
+    else:
+        # BIANO = normalized_mean * (1 - normalized_range)
+        mean_nb = np.mean(nbv)
+        cbr     = cost_benefit_ratio
+        normalized_mean_nb  = np.clip((mean_nb + cbr) / (1 + cbr), 0, 1)
+        normalized_range_nb = np.clip((max_nb - min_nb) / (1 + cbr), 0, 1)
+        biano_score = normalized_mean_nb * (1 - normalized_range_nb)
+
+    return np.clip(biano_score, 0, 1), subgroup_net_benefits
+\end{lstlisting}
+
+\subsection*{End-to-end example}
+
+Listing~\ref{lst:demo} shows a complete end-to-end example using the Pima Indians Diabetes dataset, training a Random Forest classifier, and evaluating fairness across intersectional subgroups defined by age and BMI categories.
+
+\begin{lstlisting}[language=Python, caption={End-to-end BIANO usage (examples/bila\_demo.py)}, label={lst:demo}]
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+from bila.bila_calculator import calculate_biano, plot_biano_subgroups
+
+# 1. Load dataset
+url = ("https://raw.githubusercontent.com/jbrownlee/Datasets/"
+       "master/pima-indians-diabetes.data.csv")
+columns = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
+           "Insulin", "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+data = pd.read_csv(url, names=columns)
+
+# 2. Create intersectional sensitive features
+data["Age_Group"] = pd.cut(data["Age"], bins=[0, 30, 100],
+                           labels=["Young", "Senior"])
+data["BMI_Group"] = pd.cut(data["BMI"], bins=[0, 25, 100],
+                           labels=["Normal", "High"])
+
+# 3. Train / test split
+X = data.drop(["Outcome", "Age_Group", "BMI_Group"], axis=1)
+y = data["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Train model
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+y_pred_proba = pd.Series(model.predict_proba(X_test)[:, 1],
+                         index=y_test.index)
+print(f"Accuracy: {accuracy_score(y_test, model.predict(X_test)):.4f}")
+
+# 5. Calculate BIANO score
+sensitive_features_test = data.loc[y_test.index, ["Age_Group", "BMI_Group"]]
+biano_score, subgroup_nbs = calculate_biano(
+    y_true=y_test,
+    y_pred_proba=y_pred_proba,
+    sensitive_features_df=sensitive_features_test,
+    cost_benefit_ratio=0.25   # FP costs 1/4 of a TP benefit
+)
+
+print(f"\nBIANO Score: {biano_score:.4f}")
+
+# 6. Interpret result
+if biano_score >= 0.90:
+    print("EXCELLENT - High equity")
+elif biano_score >= 0.80:
+    print("GOOD - Acceptable equity")
+elif biano_score >= 0.70:
+    print("MODERATE - Notable disparities")
+else:
+    print("CRITICAL - Intervention needed")
+
+# 7. Visualize subgroup disparities
+plot_biano_subgroups(subgroup_nbs,
+                     title="Intersectional Net Benefit (Age x BMI)")
+\end{lstlisting}
+
+% --- Section 6 ---
+\section{Why BILA/BIANO Matters for Global Health Equity}
+
+The need for metrics like BILA/BIANO is particularly acute in countries with highly heterogeneous populations and significant health disparities, such as Brazil. The Brazilian Unified Health System (SUS), founded on principles of universality, comprehensiveness, and equity, strives to ``treat unequals unequally to the extent of their inequality'' to ensure social justice and human rights \cite{sus2020}. In this context, the application of AI without rigorous fairness evaluation can lead to severe consequences:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Amplification of Disparities:} AI models trained on unrepresentative data or historical biases can perpetuate and amplify existing inequalities, resulting in delayed diagnoses, inadequate treatments, or unfair resource allocation for already marginalized groups \cite{ipea2024}.
+    \item \textbf{Erosion of Trust:} A lack of perceived fairness erodes public trust in AI-driven healthcare systems, hindering the adoption and success of crucial health initiatives.
+    \item \textbf{Clinical Ineffectiveness:} A model that performs well for the majority but fails critically for a specific subgroup can be clinically ineffective and even harmful to that population.
+\end{itemize}
+
+BILA/BIANO's relevance to Brazil and similar diverse settings is profound:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Intersectional Approach:} Brazil's vast territorial dimension and diverse population, marked by socioeconomic, racial, geographic, and cultural differences, create complex layers of vulnerability. BILA/BIANO's ability to analyze intersectional subgroups is crucial for understanding and addressing these nuanced disparities. For instance, an elderly Indigenous woman living in a rural area may have vastly different health needs and experiences than a young white woman in an urban center.
+    \item \textbf{Focus on Clinical Benefit:} By integrating net benefit, BILA/BIANO directs attention to the real impact of algorithmic decisions on patient health, rather than abstract statistical metrics. This is vital for health systems aiming for tangible health outcomes for all.
+    \item \textbf{Flexible Weighting:} The ability to adjust the cost-benefit ratio allows public health experts to contextualize risks and benefits, prioritizing harm minimization for vulnerable groups, consistent with the SUS's equity principles.
+\end{enumerate}
+
+% --- Section 7 ---
+\section{Challenges and Opportunities for BILA/BIANO Adoption}
+
+\subsection*{Challenges}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Data Availability and Quality:} Comprehensive and granular data on sensitive attributes are often lacking or inconsistent, making it difficult to identify and analyze intersectional subgroups. Data quality issues, including sampling and recording biases, also pose significant hurdles \cite{ipea2024}.
+    \item \textbf{Technical Capacity:} Implementing and interpreting complex fairness metrics like BILA/BIANO requires expertise in ML, statistics, and ethics, which needs to be more widely disseminated among healthcare professionals and public health managers.
+    \item \textbf{Regulatory Frameworks:} The absence of specific regulations for AI in healthcare that explicitly address algorithmic fairness can impede standardization and enforcement of equity evaluations \cite{jota2025}.
+\end{itemize}
+
+\subsection*{Opportunities}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Ethical Alignment:} BILA/BIANO aligns strongly with the ethical principles of equitable and patient-centered care, providing a robust framework for responsible AI deployment.
+    \item \textbf{Multidisciplinary Collaboration:} The complexity of fairness necessitates collaboration among data scientists, clinicians, epidemiologists, sociologists, and ethicists. BILA/BIANO can serve as a common language for these diverse stakeholders.
+    \item \textbf{Driving Innovation:} The development and validation of metrics like BILA/BIANO in diverse datasets can spur national and international research, positioning countries as leaders in the ethical application of AI in health.
+\end{itemize}
+
+% --- Section 8 ---
+\section{Conclusion}
+
+The BILA/BIANO metric represents a significant advancement in evaluating algorithmic fairness in Machine Learning, offering a more robust and clinically relevant approach to ensure equity. Its capacity to consider intersectional subgroups and net benefit makes it particularly well-suited for the context of global public health, characterized by profound population heterogeneity.
+
+Adopting BILA/BIANO, alongside investments in data quality, technical capacity building, and appropriate regulatory frameworks, is crucial for AI in public health to be a force for social justice rather than an amplifier of inequalities. By prioritizing algorithmic equity, we can ensure that the benefits of AI are distributed fairly, promoting truly universal, comprehensive, and equitable healthcare systems for all citizens.
+
+% --- References ---
+\bibliographystyle{unsrt}
+\begin{thebibliography}{9}
+
+\bibitem{martini2021}
+Martini, V. G. (2021).
+\textit{Análise de Equidade em Algoritmos de IA na área da Saúde: Um Estudo Sobre Viés de Dados, Medidas de Pós-Processamento e Correlações de Atributos}.
+Trabalho de Conclusão de Curso, Universidade Federal de São Paulo --- Instituto de Ciência e Tecnologia, São José dos Campos, SP.
+\url{https://repositorio.unifesp.br/bitstreams/c908ed68-dd30-4b3a-a0e7-16dc2e2fce8a/download}
+
+\bibitem{ipea2024}
+IPEA. (2024).
+\textit{Racial and income inequalities in access to healthcare in Brazil}.
+\url{https://www.ipea.gov.br/acessooportunidades/files/2024_Tomasiello_racial_income_inequalities_access_to_healthcare.pdf}
+
+\bibitem{sus2020}
+Ministério da Saúde. (s.d.).
+\textit{Equidade no SUS}.
+\url{https://www.gov.br/saude/pt-br/composicao/sgtes/equidade-no-sus}
+
+\bibitem{crenshaw1989}
+Crenshaw, K. (1989).
+Demarginalizing the Intersection of Race and Sex: A Black Feminist Critique of Antidiscrimination Doctrine, Feminist Theory and Antiracist Politics.
+\textit{University of Chicago Legal Forum}, 1989(1), 139--167.
+
+\bibitem{vickers2004}
+Vickers, A. J., \& Elkin, E. B. (2004).
+Decision curve analysis: a novel method for evaluating prediction models.
+\textit{Medical Decision Making}, 24(6), 586--598.
+
+\bibitem{jota2025}
+Jota. (2025).
+\textit{Desafios para a regulação da IA em saúde no Brasil}.
+\url{https://www.jota.info/opiniao-e-analise/colunas/coluna-fernando-aith/desafios-para-a-regulacao-ca-ia-em-saude-no-brasil}
+
+\bibitem{matos2024}
+Matos, J., Van Calster, B., Celi, L. A., Dhiman, P., Gichoya, J. W., Riley, R. D., \ldots\ \& Collins, G. S. (2024).
+Critical Appraisal of Fairness Metrics in Clinical Predictive AI.
+\textit{arXiv preprint arXiv:2406.17035}.
+
+\end{thebibliography}
+
+\end{document}
