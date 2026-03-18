@@ -26,9 +26,9 @@ def calculate_net_benefit(y_true, y_pred_proba, threshold, cost_benefit_ratio):
     net_benefit = (tp / n) - (fp / n) * cost_benefit_ratio
     return net_benefit
 
-def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_ratio, threshold=0.5):
+def calculate_biano(y_true, y_pred_proba, sensitive_features_df, cost_benefit_ratio, threshold=0.5):
     """
-    Calculates the Intersectional Adjusted Net Benefit (BILA).
+    Calculates the Benefit Intersectional Adjusted Net Optimization (BIANO).
 
     Parameters:
     - y_true: Array or Series with true labels (0 or 1).
@@ -38,7 +38,7 @@ def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_rat
     - threshold: Classification threshold to convert probabilities into binary predictions.
 
     Returns:
-    - bila_score: The BILA score (between 0 and 1).
+    - biano_score: The BIANO score (between 0 and 1).
     - subgroup_net_benefits: Dictionary with net benefit for each subgroup.
     """
     if not isinstance(sensitive_features_df, pd.DataFrame):
@@ -66,9 +66,9 @@ def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_rat
     if not subgroup_net_benefits:
         return 0.0, {}
 
-    # Calculate BILA
+    # Calculate BIANO
     # A way to adjust and normalize the score is to consider the variation of net benefits
-    # among subgroups. A high BILA means little variation and high net benefits.
+    # among subgroups. A high BIANO means little variation and high net benefits.
     # A simple approach is to use the average of net benefits and penalize for variance.
     
     net_benefits_values = np.array(list(subgroup_net_benefits.values()))
@@ -87,7 +87,7 @@ def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_rat
     if len(net_benefits_values) == 1 or (max_nb - min_nb) == 0:
         # If there is only one subgroup or all net benefits are equal, equity is maximum (1)
         # as long as the net benefit is not negative.
-        bila_score = 1.0 if min_nb >= 0 else 0.0 # If the only NB is negative, it\\'s not equitable    else:
+        biano_score = 1.0 if min_nb >= 0 else 0.0 # If the only NB is negative, it\\'s not equitable    else:
 # A way to adjust and normalize the score is to consider the variation of net benefits
     # among subgroups. A high BILA means little variation and high net benefits.
     # A simple approach is to use the average of net benefits and penalize for variance.
@@ -108,9 +108,9 @@ def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_rat
     if len(net_benefits_values) == 1 or (max_nb - min_nb) == 0:
         # If there is only one subgroup or all net benefits are equal, equity is maximum (1)
         # as long as the net benefit is not negative.
-        bila_score = 1.0 if min_nb >= 0 else 0.0 # If the only NB is negative, it\'s not equitable
+        biano_score = 1.0 if min_nb >= 0 else 0.0 # If the only NB is negative, it\'s not equitable
     else:
-# BILA = (normalized mean of net benefits) * (1 - normalized range of net benefits)
+# BIANO = (normalized mean of net benefits) * (1 - normalized range of net benefits)
         # This ensures that the score is high only if the mean is high AND the range is low.
         
         mean_nb = np.mean(net_benefits_values)
@@ -132,13 +132,13 @@ def calculate_bila(y_true, y_pred_proba, sensitive_features_df, cost_benefit_rat
         normalized_range_nb = range_nb / (1 + cost_benefit_ratio) if (1 + cost_benefit_ratio) > 0 else 0
         normalized_range_nb = np.clip(normalized_range_nb, 0, 1) # Ensures it\\'s between 0 and 1
 
-        # BILA = (normalized mean of net benefits) * (1 - normalized range of net benefits)
+        # BIANO = (normalized mean of net benefits) * (1 - normalized range of net benefits)
         # This ensures that the score is high only if the mean is high AND the range is low.
-        bila_score = normalized_mean_nb * (1 - normalized_range_nb)
+        biano_score = normalized_mean_nb * (1 - normalized_range_nb)
 
-    return np.clip(bila_score, 0, 1), subgroup_net_benefits
+    return np.clip(biano_score, 0, 1), subgroup_net_benefits
 
-def plot_bila_subgroups(subgroup_net_benefits, title="Intersectional Net Benefit by Subgroup"):
+def plot_biano_subgroups(subgroup_net_benefits, title="Intersectional Net Benefit by Subgroup"):
     """
     Generates a bar chart showing the Net Benefit for each intersectional subgroup.
     """

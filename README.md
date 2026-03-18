@@ -1,4 +1,4 @@
-# BILA: Benefício Interseccional Líquido Ajustado / Intersectional Adjusted Net Benefit
+# BILA: Benefício Interseccional Líquido Ajustado / Benefit Intersectional Adjusted Net Optimization (BIANO)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/release/python-3110/)
@@ -23,12 +23,12 @@ Esta métrica é particularmente relevante para países com alta heterogeneidade
 ## 🇺🇸 English
 
 ### Description
-**BILA (Intersectional Adjusted Net Benefit)** is a fairness metric specifically designed for the public health context. Unlike traditional statistical metrics, BILA focuses on **real-world clinical utility** and **intersectionality**, allowing for the evaluation of how Machine Learning algorithms impact different population subgroups (e.g., race, gender, age, and social class combined).
+**Benefit Intersectional Adjusted Net Optimization (BIANO)** is a fairness metric specifically designed for the public health context. Unlike traditional statistical metrics, BIANO focuses on **real-world clinical utility** and **intersectionality**, allowing for the evaluation of how Machine Learning algorithms impact different population subgroups (e.g., race, gender, age, and social class combined).
 
 This metric is particularly relevant for highly heterogeneous countries like Brazil, where equity is a fundamental principle of the Unified Health System (SUS).
 
 ### Features
-- **BILA Score Calculation:** A 0 to 1 metric summarizing model equity.
+- **BIANO Score Calculation:** A 0 to 1 metric summarizing model equity.
 - **Intersectional Analysis:** Automatic stratification of complex subgroups.
 - **Disparity Visualization:** Ready-to-use charts to identify underserved groups.
 - **Cost-Benefit Adjustment:** Allows calibration based on the clinical severity of false positives vs. false negatives.
@@ -46,10 +46,10 @@ pip install -r requirements.txt
 ## 📊 Exemplo de Uso / Usage Example
 
 ```python
-from bila.bila_calculator import calculate_bila, plot_bila_subgroups
+from bila.bila_calculator import calculate_biano, plot_biano_subgroups
 
 # Calcule o score / Calculate the score
-bila_score, subgroup_nbs = calculate_bila(
+biano_score, subgroup_nbs = calculate_biano(
     y_true=y_test,
     y_pred_proba=y_pred_proba,
     sensitive_features_df=sensitive_features,
@@ -57,7 +57,7 @@ bila_score, subgroup_nbs = calculate_bila(
 )
 
 # Visualize as disparidades / Visualize disparities
-plot_bila_subgroups(subgroup_nbs)
+plot_biano_subgroups(subgroup_nbs)
 ```
 
 ## 📄 Licença / License

@@ -9,10 +9,10 @@ import matplotlib.pyplot as plt
 
 # Adicionar o diretório pai ao path para importar o módulo blia
 
-from bila.bila_calculator import calculate_bila, plot_bila_subgroups
+from bila.bila_calculator import calculate_biano, plot_biano_subgroups
 
 def run_demo():
-    print("--- Starting BILA Metric Demo ---")
+    print("--- Starting BIANO Metric Demo ---")
     
     # 1. Carregar Dataset (Pima Indians Diabetes)
     # Usando uma URL direta para o dataset
@@ -45,28 +45,28 @@ def run_demo():
     
     print(f"Model Accuracy: {accuracy_score(y_test, y_pred):.4f}")
 
-    # 6. Calculate BILA metric
+    # 6. Calculate BIANO metric
     # Defining a cost-benefit ratio (e.g., false positive costs 1/4 of a true positive)
     cost_benefit_ratio = 0.25 
     
     # Getting sensitive features corresponding to the test set
     sensitive_features_test = data.loc[y_test.index, sensitive_features]
     
-    bila_score, subgroup_nbs = calculate_bila(
-        y_true=y_test, 
-        y_pred_proba=y_pred_proba, 
-        sensitive_features_df=sensitive_features_test, 
+    biano_score, subgroup_nbs = calculate_biano(
+        y_true=y_test,
+        y_pred_proba=y_pred_proba,
+        sensitive_features_df=sensitive_features_test,
         cost_benefit_ratio=cost_benefit_ratio
     )
-    
-    print(f"\nFinal BILA Score: {bila_score:.4f}")
+
+    print(f"\nFinal BIANO Score: {biano_score:.4f}")
     
     # Interpretation based on the article
-    if bila_score >= 0.90:
+    if biano_score >= 0.90:
         status = "EXCELLENT - High equity"
-    elif bila_score >= 0.80:
+    elif biano_score >= 0.80:
         status = "GOOD - Acceptable equity"
-    elif bila_score >= 0.70:
+    elif biano_score >= 0.70:
         status = "MODERATE - Notable disparities"
     else:
         status = "CRITICAL - Intervention needed"
@@ -75,11 +75,11 @@ def run_demo():
 
     # 7. Visualizar resultados
     print("\nGenerating subgroup net benefits plot...")
-    plot_bila_subgroups(subgroup_nbs, title="Intersectional Net Benefit (Age x BMI)")
-    
+    plot_biano_subgroups(subgroup_nbs, title="Intersectional Net Benefit (Age x BMI)")
+
     # Saving plot for inspection (optional in sandbox)
-    plt.savefig("bila_demo_plot.png")
-    print("Plot saved as 'bila_demo_plot.png'.")
+    plt.savefig("biano_demo_plot.png")
+    print("Plot saved as 'biano_demo_plot.png'.")
 
 if __name__ == "__main__":
     run_demo()
