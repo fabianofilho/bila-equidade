@@ -17,6 +17,7 @@ Métrica de equidade BILA/BIANO: biblioteca, demo, fluxograma e paper em LaTeX. 
   - **Como retomar:** `cd ~/Projetos/bila-equidade && git log --oneline | head`
 
 ### PROXIMOS PASSOS NA ORDEM
+- [ ] **Corrigir o SyntaxError em bila/bila_calculator.py**: linha 154 (e demais ocorrências de \' fora de string); o módulo não importa. Fonte: conferência em 2026-12-15.
 - [ ] **Validar o paper e os testes do bila_calculator**: não há testes no repositório; fonte: relatório de auditoria de 2026-12-15.
 - [ ] **Decidir sobre a seção local do README**: fonte: relatório de auditoria de 2026-12-15.
 

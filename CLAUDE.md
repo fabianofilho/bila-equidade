@@ -15,6 +15,7 @@ Métrica de equidade BILA (Benefício Interseccional Líquido Ajustado), em ingl
 - Figura do fluxograma: `python generate_flowchart.py` (grava bila_flowchart.png)
 - Notebook: examples/BILA_BIANO_Demo.ipynb
 - Não há testes automatizados nem build do paper configurado.
+- Atenção: bila/bila_calculator.py não importa hoje (SyntaxError na linha 154, aspas escapadas como \' fora de string; conferido com python3). A demo e o notebook dependem dele.
 
 ## Estrutura
 - bila/bila_calculator.py: calculate_net_benefit, calculate_biano, plot_biano_subgroups
